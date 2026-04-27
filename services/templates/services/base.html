@@ -3,15 +3,169 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Monitoring System - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring System</title>
+    
     <link rel="stylesheet" href="{% static 'services/css/style.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .nav-menu li {
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            color: #ccc;
+        }
+
+        .nav-menu li:hover {
+            background-color: #2c2f3a;
+            color: #fff;
+        }
+
+        .nav-menu li.active {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        /* Footer Styles */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            left: 260px;
+            background: linear-gradient(135deg, #1a1c23, #0f1117);
+            color: #94a3b8;
+            padding: 0.75rem 2rem;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-copyright {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-copyright i {
+            color: #ef4444;
+            font-size: 0.7rem;
+        }
+
+        .footer-credit {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(79, 172, 254, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+        }
+
+        .footer-credit i {
+            color: #4facfe;
+            font-size: 0.7rem;
+        }
+
+        .footer-credit strong {
+            color: #4facfe;
+            font-weight: 600;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(6, 214, 160, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+        }
+
+        .footer-badge i {
+            color: #06d6a0;
+            font-size: 0.7rem;
+        }
+
+        .footer-badge span {
+            color: #06d6a0;
+            font-weight: 500;
+        }
+
+        .footer-heart {
+            color: #ef4444;
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Adjust main content padding for footer */
+        .main {
+            margin-bottom: 50px;
+        }
+
+        /* Responsive footer */
+        @media (max-width: 768px) {
+            .app-footer {
+                left: 0;
+                padding: 0.5rem 1rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-left, .footer-right {
+                justify-content: center;
+            }
+            
+            .main {
+                margin-bottom: 70px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
+<!-- ====================== -->
 <!-- SIDEBAR -->
+<!-- ====================== -->
 <div class="sidebar">
     <div class="sidebar-header">
         <div class="logo-icon">
@@ -21,24 +175,37 @@
     </div>
 
     <ul class="nav-menu">
-        <li onclick="loadPage('dashboard', this)" class="active">
+
+        <!-- DASHBOARD -->
+        <li class="{% if request.path == '/' or request.path == '/dashboard/' %}active{% endif %}"
+            onclick="window.location.href='/dashboard/'">
             <i class="fas fa-tachometer-alt"></i>
             <span>Dashboard</span>
         </li>
-        <li onclick="loadPage('services', this)">
+
+        <!-- SERVICES -->
+        <li class="{% if '/services' in request.path %}active{% endif %}"
+            onclick="window.location.href='/services/'">
             <i class="fas fa-server"></i>
             <span>Services</span>
         </li>
-        <li onclick="loadPage('contacts', this)">
+
+        <!-- CONTACTS -->
+        <li class="{% if '/contacts' in request.path %}active{% endif %}"
+            onclick="window.location.href='/contacts/'">
             <i class="fas fa-address-book"></i>
             <span>Contacts</span>
         </li>
-        <li onclick="window.location.href='/power/'">
+
+        <!-- POWER -->
+        <li class="{% if '/power' in request.path %}active{% endif %}"
+            onclick="window.location.href='/power/'">
             <i class="fas fa-bolt"></i>
             <span>Power</span>
         </li>
+
     </ul>
-    
+
     <div class="sidebar-footer">
         <div class="user-info">
             <i class="fas fa-user-circle"></i>
@@ -47,71 +214,104 @@
     </div>
 </div>
 
+
+<!-- ====================== -->
 <!-- MAIN CONTENT -->
+<!-- ====================== -->
 <div class="main">
+
+    <!-- TOP BAR -->
     <div class="top-bar">
-        <div class="page-title">
-            <h1 id="pageTitle">Dashboard</h1>
-        </div>
+        <h1 id="pageTitle">
+            {% if request.path == '/services/' %}Services
+            {% elif request.path == '/contacts/' %}Contacts
+            {% elif request.path == '/power/' %}Power
+            {% else %}Dashboard
+            {% endif %}
+        </h1>
+
         <div class="top-bar-actions">
             <div class="datetime" id="datetime"></div>
+
+            <!-- REFRESH -->
             <button class="refresh-btn" onclick="location.reload()">
                 <i class="fas fa-sync-alt"></i>
             </button>
         </div>
     </div>
-    
+
+    <!-- CONTENT -->
     <div id="content">
         {% block content %}{% endblock %}
     </div>
+
 </div>
 
-<!-- JS -->
-<script src="{% static 'services/js/app.js' %}"></script>
+<!-- ====================== -->
+<!-- FOOTER / CREDIT -->
+<!-- ====================== -->
+<div class="app-footer">
+    <div class="footer-content">
+        <div class="footer-left">
+            <div class="footer-copyright">
+                <i class="far fa-copyright"></i>
+                <span>2026 Monitoring System</span>
+            </div>
+            <div class="footer-credit">
+                <i class="fas fa-code"></i>
+                <span>Developed by <strong>C - Mahasiswa Magang</strong></span>
+            </div>
+        </div>
+        <div class="footer-right">
+            <div class="footer-badge">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Politeknik Negeri Lampung</span>
+            </div>
+            <div class="footer-badge">
+                <i class="fas fa-building"></i>
+                <span>Dinas Komunikasi Informatika dan Statistik Provinsi Lampung</span>
+            </div>
+            <div class="footer-heart">
+                <i class="fas fa-heart"></i>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- ====================== -->
+<!-- SCRIPT -->
+<!-- ====================== -->
 <script>
-    // Update datetime every second
+    // JAM REALTIME
     function updateDateTime() {
         const now = new Date();
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-        const datetimeElem = document.getElementById('datetime');
-        if (datetimeElem) {
-            datetimeElem.innerHTML = now.toLocaleDateString('id-ID', options);
-        }
+        const options = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric', 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
+        };
+
+        document.getElementById('datetime').innerHTML =
+            now.toLocaleDateString('id-ID', options);
     }
-    
+
     updateDateTime();
     setInterval(updateDateTime, 1000);
-    
-    // Update page title based on active menu
-    function updatePageTitle() {
-        const activeMenu = document.querySelector('.sidebar li.active span');
-        if (activeMenu) {
-            const title = activeMenu.innerText;
-            document.getElementById('pageTitle').innerText = title;
-            document.title = `Monitoring System - ${title}`;
-        }
-    }
-    
-    // Watch for title changes
-    const observer = new MutationObserver(updatePageTitle);
-    observer.observe(document.querySelector('.sidebar'), { subtree: true, childList: true, attributes: true });
-    
-    // Load default page
-    window.addEventListener("DOMContentLoaded", function () {
-        const content = document.getElementById("content");
-        if (content.innerHTML.trim() === "") {
-            loadPage('dashboard', document.querySelector('.sidebar li'));
-        }
-        updatePageTitle();
-    });
 
-    function setActive(el) {
-        document.querySelectorAll('.sidebar li').forEach(li => {
-            li.classList.remove('active');
-        });
-        if (el) el.classList.add('active');
-        updatePageTitle();
+    // Animasi fade in untuk footer (opsional)
+    const footer = document.querySelector('.app-footer');
+    if (footer) {
+        footer.style.opacity = '0';
+        footer.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+            footer.style.transition = 'all 0.5s ease';
+            footer.style.opacity = '1';
+            footer.style.transform = 'translateY(0)';
+        }, 100);
     }
 </script>
 

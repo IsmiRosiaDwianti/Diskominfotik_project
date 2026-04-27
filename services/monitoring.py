@@ -1,28 +1,61 @@
 import requests
+import socket
 from datetime import datetime
+from django.utils import timezone
+
 from .models import (
-    Service, Log, ServiceContact,
-    Device, PowerLog, DeviceContact
+    Service, Log,
+    ServiceContact,
+    Device, DeviceContact,
+    PowerLog
 )
 
 # =========================
-# CEK SERVICE
+# CONFIG
+# =========================
+FONNTE_TOKEN = "ISI_TOKEN_KAMU_DI_SINI"
+
+
+# =========================
+# CHECK SERVICE (REAL STRICT)
 # =========================
 def check_service(url):
     try:
-        response = requests.get(url, timeout=5)
-        return "UP" if response.status_code == 200 else "DOWN"
-    except:
+        # ambil hostname
+        hostname = url.replace("https://", "").replace("http://", "").split("/")[0]
+
+        # 1. DNS CHECK (wajib valid)
+        try:
+            socket.gethostbyname(hostname)
+        except:
+            return "DOWN"
+
+        # 2. HTTP CHECK
+        response = requests.get(
+            url,
+            timeout=5,
+            allow_redirects=False,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+
+        # 3. hanya 200-204 dianggap UP
+        if response.status_code in [200, 201, 202, 204]:
+            return "UP"
+
+        return "DOWN"
+
+    except requests.exceptions.RequestException:
         return "DOWN"
 
 
 # =========================
-# KIRIM WA
+# SEND WHATSAPP
 # =========================
 def send_whatsapp(message, number):
     url = "https://api.fonnte.com/send"
+
     headers = {
-        "Authorization": "ISI_TOKEN_KAMU"
+        "Authorization": FONNTE_TOKEN
     }
 
     data = {
@@ -31,34 +64,50 @@ def send_whatsapp(message, number):
     }
 
     try:
-        requests.post(url, headers=headers, data=data)
+        requests.post(url, headers=headers, data=data, timeout=5)
     except:
-        print("Gagal kirim WA")
+        print("Gagal kirim WA ke", number)
 
 
 # =========================
-# MONITOR SERVICE
+# SERVICE MONITORING
 # =========================
 def run_service_monitoring():
     services = Service.objects.all()
 
     for service in services:
-        status_baru = check_service(service.url)
-        status_lama = service.last_status
 
-        print(f"{service.name} | {status_lama} -> {status_baru}")
+        old_status = service.last_status or "UNKNOWN"
+        new_status = check_service(service.url)
 
-        if status_baru != status_lama:
+        print(f"[CHECK] {service.name} | {old_status} -> {new_status}")
 
-            Log.objects.create(service=service, status=status_baru)
+        # selalu log untuk grafik
+        Log.objects.create(
+            service=service,
+            status=new_status,
+            timestamp=timezone.now()
+        )
 
-            service.last_status = status_baru
+        # hanya kirim WA kalau berubah
+        if old_status != new_status:
+
+            service.last_status = new_status
+            service.last_checked = timezone.now()
             service.save()
 
-            if status_baru == "DOWN":
-                message = f"🚨 SERVICE DOWN\n{service.name}\n{datetime.now()}"
+            if new_status == "DOWN":
+                message = f"""🚨 SERVICE DOWN
+Nama: {service.name}
+URL: {service.url}
+Time: {datetime.now()}
+"""
             else:
-                message = f"✅ SERVICE NORMAL\n{service.name}\n{datetime.now()}"
+                message = f"""✅ SERVICE UP
+Nama: {service.name}
+URL: {service.url}
+Time: {datetime.now()}
+"""
 
             contacts = ServiceContact.objects.filter(service=service)
 
@@ -68,14 +117,14 @@ def run_service_monitoring():
 
 
 # =========================
-# MONITOR POWER (IOT)
+# POWER MONITORING
 # =========================
 def run_power_monitoring():
     devices = Device.objects.all()
 
     for device in devices:
-        last_log = PowerLog.objects.filter(device=device).last()
 
+        last_log = PowerLog.objects.filter(device=device).last()
         if not last_log:
             continue
 
@@ -106,11 +155,8 @@ Time: {datetime.now()}
 
 
 # =========================
-# JALANKAN SEMUA
+# RUN ALL
 # =========================
 def run_all_monitoring():
-    print("=== SERVICE ===")
     run_service_monitoring()
-
-    print("=== POWER ===")
     run_power_monitoring()

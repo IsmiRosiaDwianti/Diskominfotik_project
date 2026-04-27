@@ -3,11 +3,12 @@ from .views import (
     DashboardView,
     ServiceListView,
     ServiceCreateView,
+    ServiceUpdateView,
+    ServiceDeleteView,
     ContactListView,
     ContactCreateView,
-    LoadDashboardView,
-    LoadServiceListView,
-    LoadContactListView,
+    ContactUpdateView,   
+    ContactDeleteView,   
     PowerView,
     power_data
 )
@@ -15,25 +16,39 @@ from .views import (
 urlpatterns = [
 
     # ======================
-    # FULL PAGE
+    # DASHBOARD
     # ======================
     path('', DashboardView.as_view(), name='dashboard'),
+    path('dashboard/', DashboardView.as_view(), name='dashboard_alt'),
 
+    # ======================
+    # SERVICES
+    # ======================
     path('services/', ServiceListView.as_view(), name='service_list'),
     path('services/add/', ServiceCreateView.as_view(), name='service_create'),
 
+    # EDIT SERVICE
+    path('services/edit/<int:pk>/', ServiceUpdateView.as_view(), name='service_update'),
+
+    # DELETE SERVICE 
+    path('services/delete/<int:pk>/', ServiceDeleteView.as_view(), name='service_delete'),
+
+    # ======================
+    # CONTACTS
+    # ======================
     path('contacts/', ContactListView.as_view(), name='contact_list'),
     path('contacts/add/', ContactCreateView.as_view(), name='contact_create'),
 
-    # POWER PAGE
-    path('power/', PowerView.as_view(), name='power'),
+    # EDIT CONTACT
+    path('contacts/edit/<int:pk>/', ContactUpdateView.as_view(), name='contact_update'),
+
+   #Delete Contact
+    path('contacts/delete/<int:pk>/', ContactDeleteView.as_view(), name='contact_delete'),
 
     # ======================
-    # SPA (AJAX LOAD)
+    # POWER
     # ======================
-    path('load-dashboard/', LoadDashboardView.as_view(), name='load_dashboard'),
-    path('load-services/', LoadServiceListView.as_view(), name='load_services'),
-    path('load-contacts/', LoadContactListView.as_view(), name='load_contacts'),
+    path('power/', PowerView.as_view(), name='power'),
 
     # ======================
     # API (UNTUK GRAFIK)

@@ -83,7 +83,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'monitoring_db',
         'USER': 'postgres',
-        'PASSWORD': 'LIIAA',
+        'PASSWORD': '1234abcd',
         'HOST': 'localhost',
         'PORT': '5432',
     }
